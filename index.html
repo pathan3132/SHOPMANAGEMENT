@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Accounts</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hdr"><h1>Shop Accounts</h1><button type="button" class="help-btn" onclick="openHelp()" aria-label="Help">? Help</button></header>
+<main>
+
+  <!-- HOME -->
+  <section class="tab on" id="t-home">
+    <div class="banner hide" id="sync"><span id="sync-n"></span><button type="button" onclick="flush()">Send now</button></div>
+    
+    <!-- Month Selector Bar -->
+    <div class="box" style="padding: 10px; margin-bottom: 12px;">
+      <div class="row2" style="align-items: center; grid-template-columns: 1fr auto;">
+        <span style="font-weight: 600; font-size: 15px; color: var(--denim);">Viewing Month:</span>
+        <input type="month" id="sel-month" onchange="renderHome()" style="padding: 6px 10px; font-weight: 650;">
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat click" onclick="openDetail('sales')"><small><span id="lbl-m-sales">This month's sales</span></small><b class="g" id="s-sales">₹0</b><small style="color:var(--denim);display:block;margin-top:4px">Tap for details →</small></div>
+      <div class="stat click" onclick="openDetail('expenses')"><small><span id="lbl-m-exp">This month's expenses</span></small><b class="r" id="s-exp">₹0</b><small style="color:var(--denim);display:block;margin-top:4px">Tap for details →</small></div>
+      <div class="stat click" onclick="openDetail('recv')"><small>To receive (Overall)</small><b class="g" id="s-recv">₹0</b><small style="color:var(--denim);display:block;margin-top:4px">Tap for details →</small></div>
+      <div class="stat click" onclick="openDetail('pay')"><small>To pay (Overall)</small><b class="r" id="s-pay">₹0</b><small style="color:var(--denim);display:block;margin-top:4px">Tap for details →</small></div>
+      <div class="stat big click" onclick="openDetail('profit')"><small>This month's profit</small><b id="s-profit">₹0</b><span class="note" id="s-note"></span><small style="color:#C9D6EA;display:block;margin-top:4px">Tap for breakdown →</small></div>
+    </div>
+
+    <div class="box">
+      <h2 style="margin:0">Day closing</h2>
+      <label>Date<input type="date" id="c-date" onchange="renderClosing()"></label>
+      <div id="c-body"></div>
+      <button type="button" class="btn alt" onclick="shareClose()">Send on WhatsApp</button>
+    </div>
+
+    <h2>Today's Entries</h2>
+    <div id="l-today"></div>
+  </section>
+
+  <!-- ADD -->
+  <section class="tab" id="t-add">
+    <form id="f" onsubmit="save(event)">
+      <div class="editbar hide" id="edit-bar">
+        <b>You are editing an old entry.</b>
+        <span>Money already received or paid will stay the same. To change it, use the Pending tab.</span>
+        <button type="button" class="btn alt" onclick="cancelEdit()">Cancel</button>
+      </div>
+
+      <div class="seg" id="seg-type">
+        <button type="button" data-v="Sales" class="on" onclick="setType('Sales')">Sale</button>
+        <button type="button" data-v="Purchases" onclick="setType('Purchases')">Purchase</button>
+        <button type="button" data-v="Expenses" onclick="setType('Expenses')">Expense</button>
+      </div>
+
+      <div id="items-container">
+        <label><span>Items</span></label>
+        <div id="rows-list"></div>
+        <button type="button" class="add-row-btn" onclick="addItemRow()">+ Add another item</button>
+      </div>
+
+      <div id="expense-container" class="hide stack">
+        <label>What was it for<input name="details" placeholder="e.g. Rent, Electricity, Tea" autocomplete="off"></label>
+        <label>Amount (₹)<input name="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+      </div>
+
+      <div class="total" id="r-total">Total: <span id="f-total">₹0</span></div>
+
+      <div class="seg" id="seg-pay">
+        <button type="button" data-v="full" class="on" onclick="setPay('full')">Paid in full</button>
+        <button type="button" data-v="udhaar" onclick="setPay('udhaar')">Pay later (Udhaar)</button>
+      </div>
+      <label><span id="x-party">Customer name</span><input name="party" list="plist" autocomplete="off" placeholder="Needed only if money is pending"></label>
+      <div class="stack hide" id="udhaar-box">
+        <label><span id="x-got">Money received so far (₹)</span><input name="got" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+      </div>
+
+      <label>Date<input name="date" type="date" required></label>
+      <button class="btn" type="submit">Save</button>
+    </form>
+  </section>
+
+  <!-- PENDING MONEY -->
+  <section class="tab" id="t-due">
+    <div id="due-top">
+      <div class="seg" style="margin-bottom:10px">
+        <button type="button" id="dseg-pending" class="on" onclick="setDseg('pending')">Pending</button>
+        <button type="button" id="dseg-all" onclick="setDseg('all')">All parties</button>
+      </div>
+      <div class="row2" style="margin-bottom:12px;grid-template-columns:2fr 1fr">
+        <input id="d-q" type="search" placeholder="Search party" oninput="renderDue()">
+        <button type="button" class="btn alt" onclick="addParty()">+ Party</button>
+      </div>
+    </div>
+    <div id="due-list"></div>
+    <div id="due-detail" class="hide"></div>
+  </section>
+
+  <!-- STOCK -->
+  <section class="tab" id="t-stock">
+    <div class="box sum" id="st-sum"></div>
+    <input id="st-q" type="search" placeholder="Search item" oninput="renderStock()" style="margin-bottom:12px">
+    <div id="l-stock"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="tab" id="t-hist">
+    <div class="box">
+      <input id="h-q" type="search" placeholder="Search item or party" oninput="renderHistory()">
+      <div class="row2">
+        <label>Show
+          <select id="h-kind" onchange="renderHistory()">
+            <option value="all">Everything</option>
+            <option value="Sales">Sales</option>
+            <option value="Purchases">Purchases</option>
+            <option value="Expenses">Expenses</option>
+          </select>
+        </label>
+        <label>Period
+          <select id="h-per" onchange="renderHistory()">
+            <option value="today">Today</option>
+            <option value="month" selected>This month</option>
+            <option value="last">Last month</option>
+            <option value="all">All time</option>
+          </select>
+        </label>
+      </div>
+      <button type="button" class="btn alt" onclick="exportCsv()">Download Excel file</button>
+    </div>
+    <div class="box sum" id="h-sum"></div>
+    <div id="l-hist"></div>
+  </section>
+
+</main>
+
+<nav>
+  <button class="on" data-t="home" onclick="go('home')">Home</button>
+  <button data-t="add" onclick="go('add')">+ Add</button>
+  <button data-t="due" onclick="go('due')">Pending</button>
+  <button data-t="stock" onclick="go('stock')">Stock</button>
+  <button data-t="hist" onclick="go('hist')">History</button>
+</nav>
+<!-- Datalists for Auto-suggestions -->
+<datalist id="plist"></datalist>
+<datalist id="ilist"></datalist>
+<datalist id="elist"></datalist>
+
+
+<!-- DETAIL MODAL POPUP -->
+<div id="detail-modal" class="hide" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;width:100%;max-width:600px;max-height:85vh;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+    <div style="background:var(--denim);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
+      <h3 id="modal-title" style="font-size:18px;margin:0;">Details</h3>
+      <button type="button" onclick="closeDetail()" style="background:none;border:0;color:#fff;font-size:22px;cursor:pointer;font-weight:bold;">&times;</button>
+    </div>
+    <div id="modal-body" style="padding:16px;overflow-y:auto;flex:1;">
+      <!-- Content injected dynamically -->
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="tour" class="hide"></div>
+<script src="script.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>
